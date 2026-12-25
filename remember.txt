@@ -1,6 +1,6 @@
 things to remember.
-llm used 
+>llm used 
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull llama3.2:1b
 
-
+>always update setup.py
