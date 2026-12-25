@@ -8,7 +8,7 @@ class CameraNode(Node):
     def __init__(self):
         super().__init__('camera_node')
         self.pub = self.create_publisher(Image, '/camera/image', 1)
-        self.cam = cv2.VideoCapture(2, cv2.CAP_V4L2)
+        self.cam = cv2.VideoCapture('/dev/v4l/by-id/usb-Ingenic_Semiconductor_Co._Ltd_HD_Web_Camera_1234567890-video-index0', cv2.CAP_V4L2)
         # self.cam.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
         # self.cam.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
         self.bridge = CvBridge()
