@@ -16,6 +16,9 @@ source install/setup.bash
 
 ## Run (separate terminals)
 ```bash
+>source /opt/ros/jazzy/setup.bash
+>source ~/debris_ws/install/setup.bash
+add these ^^^^^ if package error
 ros2 run debrisclean camera
 ros2 run debrisclean detector
 ros2 run rqt_image_view rqt_image_view
