@@ -8,7 +8,7 @@ class CameraNode(Node):
     def __init__(self):
         super().__init__('camera_node')
         self.pub = self.create_publisher(Image, '/camera/image', 1)
-        self.cam = cv2.VideoCapture(0, cv2.CAP_V4L2)
+        self.cam = cv2.VideoCapture(2, cv2.CAP_V4L2)
         # self.cam.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
         # self.cam.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
         self.bridge = CvBridge()
@@ -17,6 +17,8 @@ class CameraNode(Node):
     def send_frame(self):
         ok, frame = self.cam.read()
         if ok:
+
+            frame = cv2.resize(frame, (320, 240))
             self.pub.publish(self.bridge.cv2_to_imgmsg(frame, 'bgr8'))
         else:
             self.get_logger().warn('No frame from camera', throttle_duration_sec=2)
