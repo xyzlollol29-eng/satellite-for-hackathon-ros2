@@ -9,22 +9,25 @@ class DetectorNode(Node):
     def __init__(self):
         super().__init__('detector_node')
         self.bridge = CvBridge()
-        self.create_subscription(Image, '/camera/image', self.detect, 10)
-        self.width_pub = self.create_publisher(Int32, '/object/width_px', 10)
-        self.view_pub = self.create_publisher(Image, '/detector/image', 10)
+        self.create_subscription(Image, '/camera/image', self.detect, 1)
+        self.area_pub = self.create_publisher(Int32, '/object/area_px', 1)
+        self.view_pub = self.create_publisher(Image, '/detector/image', 1)
 
     def detect(self, msg):
         frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        # red sits at both ends of the colour scale
+        mask = (cv2.inRange(hsv, (0, 90, 50), (10, 255, 255)) |
+                cv2.inRange(hsv, (160, 90, 50), (180, 255, 255)))
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         if contours:
-            biggest = max(contours, key=cv2.contourArea)
-            if cv2.contourArea(biggest) > 1000:        # ignore tiny specks
-                x, y, w, h = cv2.boundingRect(biggest)
-                cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
-                self.width_pub.publish(Int32(data=w))
+            c = max(contours, key=cv2.contourArea)
+            area = cv2.contourArea(c)
+            if area > 100:
+                (x, y), r = cv2.minEnclosingCircle(c)
+                cv2.circle(frame, (int(x), int(y)), int(r), (0, 255, 0), 3)
+                self.area_pub.publish(Int32(data=int(area)))
 
         self.view_pub.publish(self.bridge.cv2_to_imgmsg(frame, 'bgr8'))
 
