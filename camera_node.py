@@ -17,7 +17,6 @@ class CameraNode(Node):
     def send_frame(self):
         ok, frame = self.cam.read()
         if ok:
-
             frame = cv2.resize(frame, (320, 240))
             self.pub.publish(self.bridge.cv2_to_imgmsg(frame, 'bgr8'))
         else:
